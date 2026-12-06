@@ -10,6 +10,8 @@ Run `npm run check:docs` to validate documentation paths. CI runs both checks in
 
 `xcrun safari-web-extension-converter extension/` generates the Xcode project from the WebExtension source. Build it on a GitHub-hosted macOS runner.
 
+Icon sources are `extension/icons/icon.svg` (48, 96, 128, 256, 512, and 1024 px) and `extension/icons/icon-small.svg` (16 and 32 px). Re-render them on macOS from the repository root with `swift scripts/render-icons.swift`.
+
 CI also runs a Safari packaging job after the test job.
 
 ## Manual check in Safari
