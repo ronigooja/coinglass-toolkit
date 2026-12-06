@@ -1,5 +1,6 @@
 #!/bin/bash
 # Build the Safari extension from extension/ and install it to /Applications for local testing.
+# Replace the converter's app icons with the project's pre-rendered artwork before building.
 #
 #   SIGN_IDENTITY=<codesign identity hash or name> scripts/safari/install.sh
 #
@@ -40,6 +41,21 @@ fail() { echo "failed, last lines of $LOG:" >&2; tail -n 40 "$LOG" >&2; exit 1; 
 
 xcrun safari-web-extension-converter "$ROOT/extension" --project-location "$WORK/safari" \
   --no-open --no-prompt --macos-only --app-name "$APP" --bundle-identifier "$BUNDLE_ID" > "$LOG" 2>&1 || fail
+APPICON="$WORK/safari/$APP/$APP/Assets.xcassets/AppIcon.appiconset"
+if [[ ! -d "$APPICON" || ! -f "$APPICON/Contents.json" ]]; then
+  echo "Missing generated app icon asset catalog: $APPICON" >&2
+  exit 1
+fi
+for size in 16 32 128 256 512; do
+  for scale in 1 2; do
+    icon="mac-icon-$size@${scale}x.png"
+    if [[ ! -f "$APPICON/$icon" || ! -f "$ROOT/scripts/safari/appicon/$icon" ]]; then
+      echo "Missing app icon file: $icon" >&2
+      exit 1
+    fi
+    cp "$ROOT/scripts/safari/appicon/$icon" "$APPICON/$icon" >> "$LOG" 2>&1 || fail
+  done
+done
 xcodebuild -project "$WORK/safari/$APP/$APP.xcodeproj" -scheme "$APP" -configuration Debug \
   CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES build >> "$LOG" 2>&1 || fail
 

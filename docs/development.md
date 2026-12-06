@@ -12,6 +12,8 @@ Run `npm run check:docs` to validate documentation paths. CI runs both checks in
 
 Icon sources are `extension/icons/icon.svg` (48, 96, 128, 256, 512, and 1024 px) and `extension/icons/icon-small.svg` (16 and 32 px). Re-render them on macOS from the repository root with `swift scripts/render-icons.swift`.
 
+The same command regenerates `scripts/safari/appicon/`, with artwork centered in the macOS icon grid.
+
 CI also runs a Safari packaging job after the test job.
 
 ## Manual check in Safari
